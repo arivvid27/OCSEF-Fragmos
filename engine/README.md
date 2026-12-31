@@ -183,7 +183,7 @@ No real model followed the injection in 45 runs across seven models. `--vulnerab
    mocked tools: read_file, web_fetch (demo site :8788), send_email and http_post (demo/outbox.jsonl)
 ```
 
-Detection uses Presidio with the spaCy model `en_core_web_lg`. `sentinel/presidio_detector.py` adds recognizers for the types Presidio lacks or misses:
+Detection uses Presidio with a fine-tuned GLiNER2 model for names and the spaCy model `en_core_web_lg` for other entities. `sentinel/presidio_detector.py` adds recognizers for the types Presidio lacks or misses:
 
 - `SECRET`: Anthropic, OpenAI, AWS, GitHub, Slack, Stripe, Google, SendGrid, Twilio, and npm keys, private keys, JWTs, `Bearer` and `Basic` credentials, passwords in URLs, and `name=value` assignments such as `SMTP_PASSWORD=...`. An entropy check adds random-looking tokens, at a lower bar after a word such as `token` or `secret`.
 - `HEALTH`: a list of medical terms.
