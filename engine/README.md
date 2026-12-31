@@ -241,5 +241,5 @@ An adversarial review tried to get a fake SSN or API key past SENTINEL to the cl
 
 ## Next steps
 
-- **A fine-tuned GLiNER2 model.** It is training to find names and prompt-injection attempts. It will join the detector once trained.
+- **Prompt-injection detection with GLiNER2.** The fine-tuned model already finds names. Training it to find prompt-injection attempts comes next.
 - **MCP support.** Check MCP tool calls the same way SENTINEL checks the Anthropic `tool_use` blocks today.
