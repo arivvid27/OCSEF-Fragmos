@@ -250,7 +250,7 @@ Both Makefiles start and stop processes with the pidfile macros in `engine/run.m
 
 ## Two detectors, by design
 
-The workspace and the engine each have their own detector. The browser scrubber is TypeScript in `fragmos/lib/`, so the raw text never leaves the browser to be checked. The engine is Python in `engine/sentinel/`, using Presidio with spaCy's `en_core_web_lg` plus regex recognizers. Agent traffic already passes through the engine, so the engine can load spaCy's large English model. The browser uses the much smaller `compromise` library for names.
+The workspace and the engine each have their own detector. The browser scrubber is TypeScript in `fragmos/lib/`, so the raw text never leaves the browser to be checked. The engine is Python in `engine/sentinel/`, using Presidio with a fine-tuned GLiNER2 model for names, spaCy's `en_core_web_lg` for the other entities, and regex recognizers. Agent traffic already passes through the engine, so the engine can load spaCy's large English model. The browser uses the much smaller `compromise` library for names.
 
 Both detectors catch the same pattern types, except record ids, which only the browser catches. The engine's patterns for tax ids, UK national insurance numbers, birth dates, crypto wallets, project codenames, and secrets are ported from `fragmos/lib/patterns.ts`. Both also run the same entropy check for unknown keys. `engine/tests/test_fragmos_presets.py` runs the workspace's three presets through the engine, so a change to a preset shows up in the engine's tests.
 
@@ -270,7 +270,7 @@ They differ in these places:
 
 | | Browser scrubber | Engine |
 |---|---|---|
-| Names | `compromise` finds people and runs of proper nouns. A lone first name links to its full name's placeholder. | spaCy finds `PERSON`. A lone name links to its full name's placeholder the same way. |
+| Names | `compromise` finds people and runs of proper nouns. A lone first name links to its full name's placeholder. | A fine-tuned GLiNER2 model finds `PERSON`. A lone name links to its full name's placeholder the same way. |
 | Schools, clinics, and hospitals | Masked as `INSTITUTION`. | Found as `ORGANIZATION`, which is tier 1, so it reaches the cloud unmasked. |
 | Record ids such as `Student ID #884920` and `MRN-772913` | Masked as `RECORD_ID`. | Not detected. |
 | Health terms | Not detected. | `HEALTH`, a list of medical terms, at tier 3. |
@@ -317,5 +317,5 @@ Workspace limits:
 
 ## Next steps
 
-- **A fine-tuned GLiNER2 model.** It is training to find names and prompt-injection attempts. It will join the engine's detector once trained.
+- **Prompt-injection detection with GLiNER2.** The fine-tuned model already finds names. Training it to find prompt-injection attempts comes next.
 - **MCP support.** Check MCP tool calls the same way the engine checks Anthropic `tool_use` blocks today.
